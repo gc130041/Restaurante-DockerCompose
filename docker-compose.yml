@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build:
+      context: ../Restaurante-AuthService/Restaurante.AuthService
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+
+  server-admin:
+    build:
+      context: ../Restaurante-ServerAdmin/server-admin
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+
+  client-admin:
+    build:
+      context: ../Restaurante-Client-Admin
+      dockerfile: Dockerfile
+      args:
+        VITE_AUTH_URL: "http://localhost:8080"
+        VITE_ADMIN_URL: "http://localhost:3001"
+    ports:
+      - "80:80"
+    depends_on:
+      - auth-service
+      - server-admin
